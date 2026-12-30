@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignDesk — Accessible Service Desk</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#0f1730; --line:#26335e;
+    --ink:#f2f5ff; --muted:#a9b6dd; --accent:#ffb703; --accent2:#4cc9f0;
+    --ok:#2ee6a8; --warn:#ffcf5c; --bad:#ff6b81; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1b2a5e 0%,var(--bg) 55%);color:var(--ink);min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;padding:20px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#fb8500);display:grid;place-items:center;font-size:26px}
+  h1{font-size:26px;margin:0;letter-spacing:.2px}
+  .tag{color:var(--muted);font-size:14px;margin-top:2px}
+  .spacer{flex:1}
+  .pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  main{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;padding:22px 28px;max-width:1400px;margin:0 auto}
+  @media(max-width:960px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px;line-height:1.5}
+  video.stage{width:100%;aspect-ratio:16/9;background:#05070f;border:1px solid var(--line);border-radius:14px;object-fit:cover}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;background:#22315f;color:var(--ink);transition:.15s}
+  button:hover{filter:brightness(1.15)}
+  button.primary{background:linear-gradient(135deg,var(--accent),#fb8500);color:#1a1200}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .status{margin-top:14px;font-size:14px;color:var(--muted);min-height:20px}
+  .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px}
+  .transcript{margin-top:16px;background:#05070f;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:18px;min-height:96px}
+  .transcript .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .transcript .text{font-size:30px;line-height:1.35;font-weight:650;margin-top:8px}
+  .transcript .text.placeholder{color:#5b6b9c;font-size:20px;font-weight:500}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#16214a;color:var(--muted)}
+  .chip.hot{border-color:var(--bad);color:#ffd7dd;background:#3a1622}
+  .chip.intent{border-color:var(--accent2);color:#d6f3ff;background:#0e2c3d}
+  .ticket{margin-top:16px;border:2px dashed var(--accent);border-radius:14px;padding:16px;display:none;background:#171106}
+  .ticket .num{font-size:40px;font-weight:800;color:var(--accent)}
+  .queue{display:flex;flex-direction:column;gap:12px}
+  .qitem{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#0d1531}
+  .qitem .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .qitem .no{font-weight:800;font-size:18px;color:var(--accent)}
+  .qitem .when{color:var(--muted);font-size:12.5px}
+  .qitem .msg{font-size:17px;margin:8px 0 4px;line-height:1.45}
+  .empty{color:var(--muted);text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:14px}
+  textarea,input[type=text],input[type=password]{width:100%;background:#05070f;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font-size:15px}
+  .replybox{margin-top:16px;background:#061a14;border:1px solid #14532d;border-left:5px solid var(--ok);border-radius:14px;padding:16px;display:none}
+  .replybox .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);font-weight:700}
+  .replybox .text{font-size:26px;font-weight:650;margin-top:6px;line-height:1.35}
+  details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  summary{cursor:pointer;color:var(--muted);font-size:14px}
+  .kbd{font-family:ui-monospace,monospace;background:#05070f;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+  footer{padding:8px 28px 30px;color:var(--muted);font-size:13px;max-width:1400px;margin:0 auto;line-height:1.6}
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">🤟</div>
+  <div>
+    <h1>SignDesk</h1>
+    <div class="tag">An accessible service desk — sign in ASL, get understood, get your ticket.</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill">Powered by <b>Sign-Speak IRIS 5</b></div>
+  <div class="pill" id="modePill">Mode: <b>demo</b></div>
+</header>
+
+<main>
+  <!-- Visitor side -->
+  <section class="card" aria-label="Visitor">
+    <h2>👋 Visitor — sign your request</h2>
+    <div class="sub">No interpreter on site? Sign to the camera or upload a short ASL clip.
+      SignDesk turns it into English, works out what you need, and puts you in the queue —
+      no typing, no writing notes back and forth.</div>
+
+    <video class="stage" id="stage" playsinline muted></video>
+
+    <div class="row">
+      <button id="camBtn">📷 Use camera</button>
+      <button id="recBtn" class="primary" disabled>● Start signing</button>
+      <label style="display:inline-block">
+        <span class="sr">Upload an ASL video</span>
+        <input type="file" id="fileInput" accept="video/*" class="sr">
+        <button id="uploadBtn" type="button">⬆ Upload ASL clip</button>
+      </label>
+      <button id="sampleBtn" class="ghost">▶ Try the sample clip</button>
+    </div>
+
+    <div class="status" id="status" role="status"><span class="dot"></span>Ready. Camera, upload, or the built-in sample.</div>
+
+    <div class="transcript" aria-live="polite">
+      <div class="label">What you signed (English)</div>
+      <div class="text placeholder" id="transcriptText">Your words will appear here, big and clear.</div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="row">
+      <button id="ticketBtn" class="primary" disabled>🎫 That's right — get my ticket</button>
+      <button id="redoBtn" class="ghost" disabled>↺ Sign again</button>
+    </div>
+
+    <div class="ticket" id="ticket">
+      <div style="color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Your ticket</div>
+      <div class="num" id="ticketNum">A-000</div>
+      <div id="ticketMeta" style="color:var(--muted);margin-top:4px"></div>
+    </div>
+
+    <div class="replybox" id="replyBox" aria-live="polite">
+      <div class="label">Staff reply</div>
+      <div class="text" id="replyText"></div>
+      <div class="row"><button id="speakBtn" class="ghost">🔊 Read it aloud</button></div>
+    </div>
+  </section>
+
+  <!-- Staff side -->
+  <section class="card" aria-label="Staff">
+    <h2>🗂 Staff queue</h2>
+    <div class="sub">Every signed request lands here as a readable card: what they need,
+      how urgent it looks, and the exact words IRIS 5 heard. Reply in plain text —
+      it appears on the visitor screen in large type.</div>
+
+    <div class="queue" id="queue">
+      <div class="empty" id="queueEmpty">No tickets yet.<br>Sign something on the left and watch it arrive.</div>
+    </div>
+
+    <details>
+      <summary>⚙ Connection settings (Sign-Speak API)</summary>
+      <div class="sub" style="margin-top:12px">
+        Paste your own Sign-Speak API key to run live recognition from this page.
+        The key stays in your browser (<span class="kbd">localStorage</span>) and is sent only to Sign-Speak.
+        Without a key, SignDesk runs the recorded sample so you can still see the full flow.
+      </div>
+      <input type="password" id="apiKey" placeholder="Sign-Speak API key" autocomplete="off">
+      <div class="row">
+        <button id="saveKeyBtn">Save key</button>
+        <button id="clearKeyBtn" class="ghost">Remove key</button>
+      </div>
+      <div class="status" id="keyStatus"></div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  Built for the Sign-Speak IRIS 5 Hackathon. Recognition: <span class="kbd">POST /sign/translations</span>
+  (model <span class="kbd">iris.5.glance</span>). The sample clip is a Sign-Speak avatar signing a check-in
+  request, generated with the Sign-Speak API itself — no real person is recorded, and no visitor video
+  leaves the browser except the clip sent to Sign-Speak for translation.
+</footer>
+
+<script>
+"use strict";
+/* ---------- Sign-Speak API adapter ----------
+   Filled in from the official docs (docs.sign-speak.com).
+   SIGN_SPEAK_API_BASE / auth header / payload shape live here only. */
+const API = {
+  base: "https://api.sign-speak.com/v1",
+  authHeader: (key) => ({ "Authorization": "Bearer " + key, "Content-Type": "application/json" }),
+  model: "iris.5.glance",
+};
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), statusEl = $("status");
+let stream = null, recorder = null, chunks = [], lastTranscript = "", ticketSeq = 100;
+
+function setStatus(msg){ statusEl.innerHTML = '<span class="dot"></span>' + msg; }
+function getKey(){ return localStorage.getItem("signdesk_api_key") || ""; }
+function refreshMode(){
+  const live = !!getKey();
+  $("modePill").innerHTML = "Mode: <b>" + (live ? "live API" : "demo") + "</b>";
+  $("keyStatus").textContent = live ? "Key saved in this browser. Live recognition is on." : "No key saved — demo mode.";
+}
+$("saveKeyBtn").onclick = () => { localStorage.setItem("signdesk_api_key", $("apiKey").value.trim()); refreshMode(); };
+$("clearKeyBtn").onclick = () => { localStorage.removeItem("signdesk_api_key"); $("apiKey").value=""; refreshMode(); };
+
+/* ---------- Intent + urgency (plain rules, explainable to staff) ---------- */
+const INTENTS = [
+  { id:"emergency", label:"🚨 Emergency / urgent help", hot:true,
+    words:["emergency","urgent","help me","pain","hurt","bleeding","chest","breath","dizzy","fell","fall","sick","vomit","fever"] },
+  { id:"appointment", label:"📅 Appointment / check-in", words:["appointment","check in","check-in","doctor","visit","see the","scheduled","booking","reserve"] },
+  { id:"pharmacy", label:"💊 Pharmacy / prescription", words:["prescription","medicine","pharmacy","refill","pills","medication"] },
+  { id:"billing", label:"🧾 Billing / payment", words:["bill","pay","payment","insurance","cost","price","invoice","receipt"] },
+  { id:"directions", label:"🧭 Directions / where is…", words:["where","bathroom","restroom","elevator","exit","room","floor","parking","entrance"] },
+  { id:"forms", label:"📝 Forms / paperwork", words:["form","paper","sign here","document","id card","insurance card","fill"] },
+  { id:"interpreter", label:"🤟 Interpreter request", words:["interpreter","sign language","deaf","hard of hearing","caption"] },
+];
+function classify(text){
+  const t = " " + text.toLowerCase() + " ";
+  let best = { id:"general", label:"💬 General request", score:0, hot:false };
+  for (const it of INTENTS){
+    let score = 0;
+    for (const w of it.words) if (t.includes(w)) score++;
+    if (score > best.score) best = { ...it, score };
+  }
+  const urgent = best.hot || /\b(now|please hurry|as soon as possible|asap)\b/.test(t);
+  return { ...best, urgent };
+}
+
+/* ---------- Transcript → UI ---------- */
+function showTranscript(text, source){
+  lastTranscript = text;
+  const el = $("transcriptText");
+  el.textContent = text; el.classList.remove("placeholder");
+  const c = classify(text);
+  $("chips").innerHTML =
+    '<span class="chip intent">' + c.label + "</span>" +
+    (c.urgent ? '<span class="chip hot">⚠ Looks urgent — see first</span>' : '<span class="chip">Normal priority</span>') +
+    '<span class="chip">' + source + "</span>";
+  $("ticketBtn").disabled = false; $("redoBtn").disabled = false;
+  setStatus("Got it. Check the words, then take your ticket.");
+  return c;
+}
+$("redoBtn").onclick = () => {
+  lastTranscript = "";
+  const el = $("transcriptText");
+  el.textContent = "Your words will appear here, big and clear."; el.classList.add("placeholder");
+  $("chips").innerHTML = ""; $("ticketBtn").disabled = true; $("redoBtn").disabled = true;
+  $("ticket").style.display = "none"; setStatus("Ready when you are.");
+};
+
+/* ---------- Ticket + staff queue ---------- */
+$("ticketBtn").onclick = () => {
+  if (!lastTranscript) return;
+  const c = classify(lastTranscript);
+  const num = (c.urgent ? "U-" : "A-") + (++ticketSeq);
+  $("ticketNum").textContent = num;
+  $("ticketMeta").textContent = c.label.replace(/^\S+\s/, "") + " · Staff can see your request now. Watch this screen for their reply.";
+  $("ticket").style.display = "block";
+  $("queueEmpty")?.remove();
+  const item = document.createElement("div");
+  item.className = "qitem";
+  item.innerHTML =
+    '<div class="top"><span class="no">' + num + '</span><span class="when">' +
+      new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) + "</span></div>" +
+    '<div class="msg">“' + lastTranscript.replace(/</g,"&lt;") + '”</div>' +
+    '<div class="chips"><span class="chip intent">' + c.label + "</span>" +
+      (c.urgent ? '<span class="chip hot">⚠ Urgent</span>' : "") + "</div>" +
+    '<div class="row" style="margin-top:12px">' +
+      ["You're checked in. Please take a seat — we'll call your number.",
+       "One moment, I'm getting an interpreter for you.",
+       "Please come to desk 2 with your ID card."]
+      .map(r => '<button class="ghost replyBtn" data-reply="' + r.replace(/"/g,"&quot;") + '">↩ ' + r.split(".")[0] + "…</button>").join("") +
+    "</div>" +
+    '<div class="row"><input type="text" class="freeReply" placeholder="Or type a reply…" style="flex:1">' +
+    '<button class="sendFree">Send</button></div>';
+  const queue = $("queue");
+  if (c.urgent && queue.firstChild) queue.insertBefore(item, queue.firstChild); else queue.appendChild(item);
+  item.querySelectorAll(".replyBtn").forEach(b => b.onclick = () => showReply(b.dataset.reply, item));
+  const send = () => { const v = item.querySelector(".freeReply").value.trim(); if (v) showReply(v, item); };
+  item.querySelector(".sendFree").onclick = send;
+  item.querySelector(".freeReply").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  setStatus("Ticket " + num + " is in the staff queue.");
+};
+function showReply(text, item){
+  $("replyText").textContent = text;
+  $("replyBox").style.display = "block";
+  item.style.opacity = ".55";
+  setStatus("Staff replied — see the green box.");
+}
+$("speakBtn").onclick = () => {
+  const u = new SpeechSynthesisUtterance($("replyText").textContent);
+  u.lang = "en-US"; speechSynthesis.speak(u);
+};
+
+/* ---------- Camera / upload / sample ---------- */
+$("camBtn").onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video:true, audio:false });
+    stage.srcObject = stream; stage.muted = true; await stage.play();
+    $("recBtn").disabled = false; setStatus("Camera on. Press “Start signing”, sign, then press stop.");
+  } catch(e){ setStatus("Camera unavailable (" + e.name + "). Upload a clip or try the sample instead."); }
+};
+$("recBtn").onclick = () => {
+  if (recorder && recorder.state === "recording"){ recorder.stop(); return; }
+  chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => {
+    $("recBtn").textContent = "● Start signing";
+    translate(new Blob(chunks, { type: recorder.mimeType || "video/webm" }), "camera clip");
+  };
+  recorder.start();
+  $("recBtn").textContent = "■ Stop — send for translation";
+  setStatus("Recording… sign your request, then stop.");
+};
+$("uploadBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = () => {
+  const f = $("fileInput").files[0]; if (!f) return;
+  stage.srcObject = null; stage.src = URL.createObjectURL(f); stage.controls = true;
+  translate(f, "uploaded clip");
+};
+$("sampleBtn").onclick = async () => {
+  stage.srcObject = null; stage.src = "sample-asl.mp4"; stage.controls = true;
+  try { await stage.play(); } catch(e){}
+  if (getKey()){
+    const blob = await (await fetch("sample-asl.mp4")).blob();
+    translate(blob, "sample clip · live API");
+  } else {
+    setStatus("Playing the sample clip (avatar signing)…");
+    setTimeout(() => showTranscript(window.SAMPLE_TRANSCRIPT || "Hello, I have an appointment today. Can you help me check in, please?",
+      "sample clip · recorded IRIS 5 result"), 2600);
+  }
+};
+
+/* ---------- Live translation via Sign-Speak API ---------- */
+async function translate(blob, source){
+  const key = getKey();
+  if (!key){
+    setStatus("Demo mode: add your Sign-Speak API key (staff panel) for live translation of your own clip. Showing the recorded sample result instead.");
+    setTimeout(() => showTranscript(window.SAMPLE_TRANSCRIPT || "Hello, I have an appointment today. Can you help me check in, please?",
+      source + " · demo"), 1200);
+    return;
+  }
+  setStatus("Sending your clip to Sign-Speak IRIS 5…");
+  try {
+    const text = await signSpeakTranslate(blob, key);
+    showTranscript(text, source + " · IRIS 5 live");
+  } catch(e){
+    setStatus("Translation failed: " + e.message + " — check the key and try again.");
+  }
+}
+
+/* Adapter per docs.sign-speak.com: POST /v1/sign/translations (JSON input,
+   base64 data for browser clips) → 202 job → poll GET /v1/jobs/{id}. */
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+async function signSpeakTranslate(blob, key){
+  const data = await blobToBase64(blob);
+  const created = await fetch(API.base + "/sign/translations", {
+    method: "POST", headers: API.authHeader(key),
+    body: JSON.stringify({
+      input: { data, mime_type: blob.type || "video/webm" },
+      language: "en", model: API.model,
+    }),
+  });
+  if (!created.ok) throw new Error("API " + created.status + " " + (await created.text()).slice(0,160));
+  let job = await created.json();
+  const id = job.id;
+  for (let i = 0; i < 90 && id; i++){
+    const status = (job.status || "").toLowerCase();
+    if (status === "succeeded") break;
+    if (["failed","cancelled"].includes(status))
+      throw new Error("job " + status + (job.error ? ": " + (job.error.message || job.error.code || "") : ""));
+    await new Promise(r => setTimeout(r, 2500));
+    const res = await fetch(API.base + "/jobs/" + id, { headers: API.authHeader(key) });
+    if (!res.ok) throw new Error("poll " + res.status);
+    job = await res.json();
+  }
+  const text = job.result?.text ||
+    (Array.isArray(job.result?.segments) ? job.result.segments.map(s => s.text).join(" ") : "");
+  if (!text) throw new Error("API returned no text: " + JSON.stringify(job).slice(0,200));
+  return text.trim();
+}
+
+refreshMode();
+</script>
+</body>
+</html>
